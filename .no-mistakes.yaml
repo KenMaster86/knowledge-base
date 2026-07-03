@@ -1,0 +1,8 @@
+test:
+  parser: go
+  feedback_template: |
+    Tests failed. Stdout/Stderr:
+    {{ .Stdout }}
+    {{ .Stderr }}
+auto_fix:
+  test: 3

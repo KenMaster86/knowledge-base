@@ -1,0 +1,10 @@
+max_trees = 16
+root = ""
+
+# Worktree root directory (relative to repo root or absolute path).
+# Worktrees are placed under {root}/.treehouse/. Default: $HOME
+# Example: root = "./"
+
+[sandbox]
+engine = "docker"
+devcontainer = ".devcontainer/devcontainer.json"

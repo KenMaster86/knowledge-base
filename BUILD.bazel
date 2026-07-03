@@ -1,0 +1,18 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library")
+load("@gazelle//:def.bzl", "gazelle")
+
+# gazelle:prefix github.com/lizhou/knowledge-base
+gazelle(name = "gazelle")
+
+go_library(
+    name = "knowledge-base_lib",
+    srcs = ["main.go"],
+    importpath = "github.com/lizhou/knowledge-base",
+    visibility = ["//visibility:private"],
+)
+
+go_binary(
+    name = "knowledge-base",
+    embed = [":knowledge-base_lib"],
+    visibility = ["//visibility:public"],
+)

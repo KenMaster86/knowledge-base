@@ -1,0 +1,16 @@
+rules:
+  - id: no-map-key-check
+    languages:
+      - go
+    severity: ERROR
+    message: "Do not explicitly check if a map contains a key. Rely strictly on Go's zero-value philosophy."
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $VAL, $OK := $MAP[$KEY]
+          - pattern: |
+              _, $OK := $MAP[$KEY]
+          - pattern: |
+              if $VAL, $OK := $MAP[$KEY]; $OK { ... }
+          - pattern: |
+              if _, $OK := $MAP[$KEY]; $OK { ... }

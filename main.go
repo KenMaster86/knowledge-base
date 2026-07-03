@@ -1,12 +1,47 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
+	"os"
 	"sync"
 )
+
+type LogEntry struct {
+	Method  string              `json:"method"`
+	Path    string              `json:"path"`
+	Headers map[string][]string `json:"headers"`
+	Body    string              `json:"body"`
+}
+
+func shadowTrafficMiddleware(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var bodyBytes []byte
+		if r.Body != nil {
+			bodyBytes, _ = io.ReadAll(r.Body)
+			r.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
+		}
+		
+		entry := LogEntry{
+			Method:  r.Method,
+			Path:    r.URL.Path,
+			Headers: r.Header,
+			Body:    string(bodyBytes),
+		}
+		
+		f, err := os.OpenFile("traffic_log.json", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+		if err == nil {
+			json.NewEncoder(f).Encode(entry)
+			f.Close()
+		}
+		
+		next(w, r)
+	}
+}
 
 type Article struct {
 	ID      string `json:"id"`
@@ -49,7 +84,7 @@ func articlesHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
-	http.HandleFunc("/articles", articlesHandler)
+	http.HandleFunc("/articles", shadowTrafficMiddleware(articlesHandler))
 	
 	// Add some mock data
 	kb["1"] = Article{ID: "1", Title: "Welcome", Content: "This is the team knowledge base."}
